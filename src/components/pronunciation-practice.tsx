@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { assessPronunciation } from '@/ai/flows/assess-pronunciation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +17,8 @@ const phrasesToPractice = [
 export function PronunciationPractice() {
   const [isRecording, setIsRecording] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [assessment, setAssessment] = useState<string | null>(null);
+  const [assessmentText, setAssessmentText] = useState<string | null>(null);
+  const [assessmentAudioUri, setAssessmentAudioUri] = useState<string | null>(null);
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -26,7 +27,8 @@ export function PronunciationPractice() {
   const textToPronounce = phrasesToPractice[currentPhraseIndex].text;
 
   const startRecording = async () => {
-    setAssessment(null);
+    setAssessmentText(null);
+    setAssessmentAudioUri(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRecorderRef.current = new MediaRecorder(stream);
@@ -45,7 +47,8 @@ export function PronunciationPractice() {
           setIsLoading(true);
           try {
             const result = await assessPronunciation({ audioDataUri, textToPronounce });
-            setAssessment(result.pronunciationAssessment);
+            setAssessmentText(result.pronunciationAssessment);
+            setAssessmentAudioUri(result.assessmentAudioUri);
           } catch (error) {
             console.error('AI assessment failed:', error);
             toast({
@@ -80,7 +83,8 @@ export function PronunciationPractice() {
 
   const handleNextPhrase = () => {
     setCurrentPhraseIndex((prev) => (prev + 1) % phrasesToPractice.length);
-    setAssessment(null);
+    setAssessmentText(null);
+    setAssessmentAudioUri(null);
   }
 
   return (
@@ -122,7 +126,7 @@ export function PronunciationPractice() {
           </div>
         )}
 
-        {assessment && (
+        {assessmentText && (
           <Card className="text-left bg-background">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -131,7 +135,14 @@ export function PronunciationPractice() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p>{assessment}</p>
+              <p>{assessmentText}</p>
+              {assessmentAudioUri && (
+                  <div className="mt-4">
+                    <audio controls autoPlay src={assessmentAudioUri} className="w-full">
+                      Your browser does not support the audio element.
+                    </audio>
+                  </div>
+                )}
             </CardContent>
           </Card>
         )}
