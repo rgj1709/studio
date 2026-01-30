@@ -11,7 +11,6 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
-import wav from 'wav';
 
 const AssessPronunciationInputSchema = z.object({
   audioDataUri: z
@@ -51,25 +50,36 @@ async function toWav(
   rate = 24000,
   sampleWidth = 2
 ): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const writer = new wav.Writer({
-      channels,
-      sampleRate: rate,
-      bitDepth: sampleWidth * 8,
-    });
+    const bitDepth = sampleWidth * 8;
+    const byteRate = rate * channels * (bitDepth / 8);
+    const blockAlign = channels * (bitDepth / 8);
+    const dataSize = pcmData.length;
+    const chunkSize = 36 + dataSize;
 
-    const bufs: Buffer[] = [];
-    writer.on('error', reject);
-    writer.on('data', function (d) {
-      bufs.push(d);
-    });
-    writer.on('end', function () {
-      resolve(Buffer.concat(bufs).toString('base64'));
-    });
+    const buffer = Buffer.alloc(44 + dataSize);
 
-    writer.write(pcmData);
-    writer.end();
-  });
+    // RIFF chunk descriptor
+    buffer.write('RIFF', 0);
+    buffer.writeUInt32LE(chunkSize, 4);
+    buffer.write('WAVE', 8);
+
+    // fmt sub-chunk
+    buffer.write('fmt ', 12);
+    buffer.writeUInt32LE(16, 16); // Subchunk1Size for PCM
+    buffer.writeUInt16LE(1, 20); // AudioFormat, 1 for PCM
+    buffer.writeUInt16LE(channels, 22);
+    buffer.writeUInt32LE(rate, 24);
+    buffer.writeUInt32LE(byteRate, 28);
+    buffer.writeUInt16LE(blockAlign, 32);
+    buffer.writeUInt16LE(bitDepth, 34);
+
+    // data sub-chunk
+    buffer.write('data', 36);
+    buffer.writeUInt32LE(dataSize, 40);
+
+    pcmData.copy(buffer, 44);
+
+    return Promise.resolve(buffer.toString('base64'));
 }
 
 const assessPronunciationFlow = ai.defineFlow(
