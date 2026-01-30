@@ -25,7 +25,7 @@ export default function LandingPage() {
               Your personalized journey to mastering the Malayalam language, from basic alphabet to fluent conversation, made easy and fun.
             </p>
             <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-              <Link href="/login">Get Started for Free</Link>
+              <Link href="/dashboard">Enter the App</Link>
             </Button>
           </div>
         </section>

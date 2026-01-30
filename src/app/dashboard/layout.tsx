@@ -1,26 +1,18 @@
 import React from 'react';
-import { cookies } from 'next/headers';
 import Link from 'next/link';
-import { Bell, Menu, Search } from 'lucide-react';
+import { Menu } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 import Logo from '@/components/logo';
 import { MainNav } from '@/components/main-nav';
-import { UserNav } from '@/components/user-nav';
-import { userProgress } from '@/lib/data';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = cookies();
-  const userEmail = cookieStore.get('user_email')?.value;
-
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
@@ -62,7 +54,6 @@ export default function DashboardLayout({
           <div className="w-full flex-1">
             {/* Can add search here if needed */}
           </div>
-          <UserNav email={userEmail} name={userProgress.name} />
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
           {children}

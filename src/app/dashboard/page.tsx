@@ -4,7 +4,6 @@ import {
   Flame,
   Lightbulb,
   Mic,
-  PencilRuler,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -78,7 +77,7 @@ export default function Dashboard() {
         <Card className="xl:col-span-2">
           <CardHeader className="flex flex-row items-center">
             <div className="grid gap-2">
-              <CardTitle>Welcome back, {userProgress.name}!</CardTitle>
+              <CardTitle>Welcome!</CardTitle>
               <CardDescription>
                 Ready to continue your Malayalam adventure? Pick up where you left off.
               </CardDescription>
