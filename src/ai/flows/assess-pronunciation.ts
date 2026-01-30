@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   name: 'assessPronunciationPrompt',
   input: {schema: AssessPronunciationInputSchema},
   output: {schema: AssessPronunciationOutputSchema},
-  prompt: `You are an AI pronunciation assessment tool for Malayalam. A user will provide an audio recording of their pronunciation of a word or phrase, along with the text they were trying to pronounce. You will assess the pronunciation and provide feedback on areas for improvement. Be encouraging and constructive.
+  prompt: `You are an AI pronunciation assessment tool for Malayalam. A user will provide an audio recording of their pronunciation of a word or phrase, along with the text they were trying to pronounce. You will assess the pronunciation and provide feedback on areas for improvement. Your feedback must be in English. Be encouraging and constructive.
 
 Text to Pronounce: {{{textToPronounce}}}
 Audio Recording: {{media url=audioDataUri}}`,
